@@ -1,0 +1,29 @@
+name: Build engine for local use
+
+on:
+  push:
+    branches: [feature/nemochonk-sparse-attention]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  engine:
+    runs-on: blacksmith-6vcpu-macos-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install the Metal toolchain
+        uses: ./.github/actions/metal-toolchain
+      - name: Build production engine
+        run: make -j"$(sysctl -n hw.ncpu)"
+      - name: Upload engine
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: splash-engine-nemochonk
+          path: |
+            build/splash
+            build/splash.metallib
+            build/host-step.metallib
+          if-no-files-found: error
